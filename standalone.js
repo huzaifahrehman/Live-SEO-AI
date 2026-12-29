@@ -23,7 +23,7 @@ async function handleChat(request, env) {
       points:c.points, maximum:c.maximum, tip:String(c.tip || "").slice(0, 400)
     })) : []
   });
-  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   try {
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
       encodeURIComponent(model) + ":generateContent", {
@@ -35,7 +35,7 @@ async function handleChat(request, env) {
         generationConfig:{maxOutputTokens:1200}
       })
     });
-    if (!response.ok) return json({error:"Gemini could not answer. Check the backend connection or try again later."}, 502);
+    if (!response.ok) { const errors = {400:"Gemini rejected the request (400).", 401:"Gemini authentication failed (401).", 403:"Gemini access was denied (403).", 404:"The configured Gemini model was not found (404).", 429:"Gemini quota was exceeded (429). Try again later."}; return json({error:errors[response.status] || "Gemini returned an error (" + response.status + ")."}, 502); }
     const result = await response.json();
     const answer = result.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || "").join("\n").trim();
     return answer ? json({answer}) : json({error:"Gemini returned no answer. Try rephrasing."}, 502);
@@ -52,7 +52,7 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname.replace(/^\//, "");
     if (path === "api/health") return Response.json({
-      ai_configured:Boolean(env.GEMINI_API_KEY), ai_model:env.GEMINI_MODEL || "gemini-2.5-flash"
+      ai_configured:Boolean(env.GEMINI_API_KEY), ai_model:env.GEMINI_MODEL || "gemini-3.5-flash-lite"
     });
     if (path === "api/chat") return handleChat(request, env);
     if (path === "api/scan" && request.method === "POST") {
@@ -60,7 +60,7 @@ export default {
       try {
         const data = await request.json();
         const prompt = "Analyze this page for SEO using only the provided HTML. Return JSON with summary, overall_grade, progress_note, suggested_title, suggested_meta_description, suggested_h1, keyword_opportunities (array), and priority_fixes (array of objects with title, impact, why, exact_fix). Website: " + String(data.url || "") + "\nHTML: " + String(data.html || "").slice(0, 60000);
-        const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+        const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
         const result = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
           method:"POST", headers:{"Content-Type":"application/json", "x-goog-api-key":env.GEMINI_API_KEY},
           body:JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{responseMimeType:"application/json"}})
