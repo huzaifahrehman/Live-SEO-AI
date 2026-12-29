@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101524">
+<title>LiveSEO AI</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header><img src="/static/icon.svg" alt="" width="38"><strong>LiveSEO AI</strong><span id="badge">Checking AI</span></header>
+<main>
+<section><p class="eyebrow">SEO WORKSPACE</p><h1>Page analysis</h1>
+<p>Analyze an HTML snapshot and track changes over time.</p>
+<form id="scan-form">
+<label>Website URL<input id="url" type="url" placeholder="https://example.com/page" required></label>
+<label>HTML snapshot<textarea id="html" rows="5" placeholder="Paste the page HTML here" required></textarea></label>
+<label>Change note <input id="notes" placeholder="Added a description"></label>
+<button>Analyze snapshot</button>
+</form><p id="message" role="status"></p></section>
+<div id="results"></div>
+<section><h2>Track record</h2><label>Filter by URL<select id="filter"><option value="">All URLs</option></select></label>
+<div id="chart"></div><div class="scroll"><table><thead><tr><th>Time</th><th>Website</th><th>Score</th><th>Change</th><th>Checks</th><th>Note</th><th>Actions</th></tr></thead><tbody id="history"></tbody></table></div></section>
+</main>
+</body></html>
