@@ -41,9 +41,15 @@ function analyzePage(html, url, status, elapsed) {
     checks.push({name, maximum, status:state, points:state === "pass" ? maximum : 0, tip});
   }
   const lengthState = (s, low, high) => s.length >= low && s.length <= high ? "pass" : s ? "warn" : "fail";
-  check("HTTPS", 10, new URL(url).protocol === "https:" ? "pass" : "fail", "Use an HTTPS page URL.");
-  check("HTTP status", 10, status === 200 ? "pass" : "fail", "Received HTTP " + status + ".");
-  check("Browser fetch time", 5, elapsed < 1500 ? "pass" : elapsed < 3000 ? "warn" : "fail", Math.round(elapsed) + " ms including download and browser overhead.");
+  if (status === null) {
+    checks.push(...["HTTPS", "HTTP status", "Browser fetch time"].map(name => ({
+      name, maximum:0, points:0, status:"info", tip:"Requires a live website response."
+    })));
+  } else {
+    check("HTTPS", 10, new URL(url).protocol === "https:" ? "pass" : "fail", "Use an HTTPS page URL.");
+    check("HTTP status", 10, status === 200 ? "pass" : "fail", "Received HTTP " + status + ".");
+    check("Browser fetch time", 5, elapsed < 1500 ? "pass" : elapsed < 3000 ? "warn" : "fail", Math.round(elapsed) + " ms including download and browser overhead.");
+  }
   check("Title", 15, lengthState(title, 30, 60), "Use 30–60 characters.");
   check("Meta description", 15, lengthState(description, 120, 160), "Use 120–160 characters.");
   check("H1 headings", 10, h1.length === 1 ? "pass" : h1.length ? "warn" : "fail", h1.length + " H1 headings found.");
@@ -57,7 +63,7 @@ function analyzePage(html, url, status, elapsed) {
     checks.push({name, maximum:0, points:0, status:"info", tip});
   }
   return {url, title, description, checks, keywords, internal, external, wordCount:words.length,
-    elapsed:Math.round(elapsed), score:checks.reduce((sum, c) => sum+c.points, 0), time:new Date().toISOString()};
+    elapsed:elapsed === null ? null : Math.round(elapsed), maxScore:status === null ? 75 : 100, source:status === null ? "file" : "live", score:checks.reduce((sum, c) => sum+c.points, 0), time:new Date().toISOString()};
 }
 
 // Keep the earlier result with the report so the comparison stays available.
@@ -67,6 +73,7 @@ function compareScans(scan, previous) {
   return {
     time: previous.time,
     score: previous.score,
+    maxScore: maximumScore(previous),
     delta: scan.score - previous.score,
     checks: scan.checks.filter(check => check.maximum > 0).map(check => {
       const old = earlier.get(check.name);
@@ -75,6 +82,8 @@ function compareScans(scan, previous) {
     })
   };
 }
+
+function maximumScore(scan) { return scan.maxScore || 100; }
 
 function signed(value) {
   return (value > 0 ? "+" : "") + value;
@@ -88,13 +97,13 @@ function recommendations(scan) {
 function reportText(scan, comparison) {
   const lines = ["LiveSEO AI — SEO report", "Website: " + scan.url,
     "Scan time: " + new Date(scan.time).toLocaleString(),
-    "Score: " + scan.score + "/100", "Page title: " + (scan.title || "Missing"),
-    "Words: " + scan.wordCount, "Browser fetch time: " + scan.elapsed + " ms"];
+    "Score: " + scan.score + "/" + maximumScore(scan), "Page title: " + (scan.title || "Missing"),
+    "Words: " + scan.wordCount, "Browser fetch time: " + (scan.elapsed === null ? "Unavailable" : scan.elapsed + " ms")];
   if (scan.notes) lines.push("Change note: " + scan.notes);
   lines.push("", "Progress comparison");
   if (comparison) {
     lines.push("Previous scan: " + new Date(comparison.time).toLocaleString(),
-      "Previous score: " + comparison.score + "/100", "Score change: " + signed(comparison.delta) + " points");
+      "Previous score: " + comparison.score + "/" + (comparison.maxScore || 100), "Score change: " + signed(comparison.delta) + " points");
     for (const c of comparison.checks) {
       if (c.before !== c.after || c.change !== 0) lines.push(c.name + ": " + c.before + " → " + c.after);
     }
@@ -143,7 +152,7 @@ function showResult(scan, previous) {
   summary.append(element("h2", "SEO report"), element("p", scan.title || "Untitled page"));
   const grid = element("div", undefined, "grid");
   const delta = comparison ? signed(comparison.delta) + " pts" : "Baseline";
-  for (const [label, value] of [["SEO score", scan.score + "/100"], ["Change", delta], ["Words", scan.wordCount], ["Fetch time", scan.elapsed + " ms"]]) {
+  for (const [label, value] of [["SEO score", scan.score + "/" + maximumScore(scan)], ["Change", delta], ["Words", scan.wordCount], ["Fetch time", scan.elapsed === null ? "Unavailable" : scan.elapsed + " ms"]]) {
     const card = element("div", undefined, "panel");
     card.append(element("p", label), element("div", value, "stat"));
     grid.append(card);
@@ -159,7 +168,7 @@ function showResult(scan, previous) {
   progress.append(element("h2", "Progress comparison"));
   if (comparison) {
     progress.append(element("p", "Previous scan: " + new Date(comparison.time).toLocaleString()),
-      element("strong", comparison.score + "/100 → " + scan.score + "/100 · " + signed(comparison.delta) + " points",
+      element("strong", comparison.score + "/" + (comparison.maxScore || 100) + " → " + scan.score + "/" + maximumScore(scan) + " · " + signed(comparison.delta) + " points",
         comparison.delta > 0 ? "pass" : comparison.delta < 0 ? "fail" : "info"));
     const changed = comparison.checks.filter(c => c.before !== c.after || c.change !== 0);
     if (!changed.length) progress.append(element("p", "No scored checks changed."));
@@ -204,8 +213,12 @@ function showResult(scan, previous) {
 let backendReady = false;
 fetch("./api/health").then(response => response.ok ? response.json() : null).then(health => {
   backendReady = Boolean(health && health.ai_configured);
-  if (backendReady) byId("badge").textContent = "Gemini configured";
-}).catch(() => {});
+  byId("badge").textContent = backendReady ? "Gemini configured" : "Gemini offline";
+  byId("gemini-status").textContent = backendReady ? "Gemini is configured on the backend." : "Gemini is not connected on this site.";
+}).catch(() => {
+  byId("badge").textContent = "Gemini offline";
+  byId("gemini-status").textContent = "Gemini is not connected on this site.";
+});
 
 let history = [];
 try { history = JSON.parse(localStorage.getItem("liveseo-scans") || "[]"); } catch { history = []; }
@@ -217,12 +230,12 @@ function renderHistory() {
   root.replaceChildren();
   for (const scan of history.filter(s => !selected || s.url === selected)) {
     const row = element("div", undefined, "entry");
-    row.append(element("strong", scan.url), element("p", new Date(scan.time).toLocaleString() + " · " + scan.score + "/100"));
+    row.append(element("strong", scan.url), element("p", new Date(scan.time).toLocaleString() + " · " + scan.score + "/" + maximumScore(scan)));
     if (scan.notes) row.append(element("p", scan.notes));
     const view = element("button", "View");
     view.onclick = () => {
       const position = history.indexOf(scan);
-      const previous = history.slice(position + 1).find(s => s.url === scan.url);
+      const previous = history.slice(position + 1).find(s => s.url === scan.url && (s.source || "live") === (scan.source || "live"));
       showResult(scan, previous); byId("results").scrollIntoView(); };
     const remove = element("button", "Delete");
     remove.onclick = () => {
@@ -276,7 +289,7 @@ byId("scan-form").onsubmit = async event => {
       }
     }
     scan.notes = byId("notes").value;
-    const previous = history.find(s => s.url === scan.url);
+    const previous = history.find(s => s.url === scan.url && (s.source || "live") === scan.source);
     scan.comparison = compareScans(scan, previous);
     history.unshift(scan);
     saveHistory();
@@ -288,6 +301,41 @@ byId("scan-form").onsubmit = async event => {
     clearTimeout(timer);
     submit.disabled = false;
   }
+};
+// Exported files stay on this device and never need a website API key.
+byId("html-files").onchange = () => { byId("html-folder").value = ""; };
+byId("html-folder").onchange = () => { byId("html-files").value = ""; };
+byId("file-form").onsubmit = async event => {
+  event.preventDefault();
+  const message = byId("file-message");
+  let base;
+  try {
+    base = new URL(byId("file-url").value);
+    if (!["http:", "https:"].includes(base.protocol)) throw new Error();
+  } catch {
+    message.textContent = "Enter a complete website URL.";
+    return;
+  }
+  const folder = [...byId("html-folder").files];
+  const files = (folder.length ? folder : [...byId("html-files").files]).filter(f => /\.html?$/i.test(f.name));
+  if (!files.length) { message.textContent = "Choose at least one HTML file."; return; }
+  if (files.length > 100) { message.textContent = "Select up to 100 HTML files at a time."; return; }
+  let count = 0, last = null;
+  for (const file of files) {
+    if (file.size > 2000000) continue;
+    const relative = folder.length ? file.webkitRelativePath.split("/").slice(1).join("/") : file.name;
+    const pageUrl = new URL(relative.replace(/(^|\/)index\.html?$/i, "$1"), base.href.endsWith("/") ? base.href : base.href + "/").href;
+    const scan = analyzePage(await file.text(), pageUrl, null, null);
+    scan.notes = "HTML export: " + relative;
+    const previous = history.find(s => s.url === scan.url && s.source === "file");
+    scan.comparison = compareScans(scan, previous);
+    history.unshift(scan);
+    last = scan;
+    count++;
+  }
+  saveHistory();
+  if (last) showResult(last, null);
+  message.textContent = "Analyzed " + count + " HTML files. Files over 2 MB were skipped. View each report in Track record.";
 };
 renderHistory();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
