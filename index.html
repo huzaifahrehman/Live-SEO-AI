@@ -3,49 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101524">
-  <title>LiveSEO AI</title>
+  <meta name="theme-color" content="#f4f7fb">
+  <title>LiveSEO AI · Analysis workspace</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./static/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./static/style.css">
   <script src="./static/live.js" defer></script>
 </head>
 <body>
-<header><img src="./static/icon.svg" width="38" alt=""><strong>LiveSEO AI</strong><span id="badge">Checking Gemini</span></header>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><img src="./static/icon.svg" width="40" height="40" alt=""><div><strong>LiveSEO AI</strong><span>Analysis workspace</span></div></div>
+    <span id="badge" class="connection-badge" role="status">Checking Gemini</span>
+  </div>
+</header>
 <main>
-  <section>
-    <p class="eyebrow">SEO WORKSPACE</p>
-    <h1>Live website SEO analysis</h1>
-    <p>Enter a website address to analyze its current page.</p>
-    <form id="scan-form">
-      <label>Website URL<input id="url" type="url" placeholder="https://example.com" required></label>
-      <label>Change note (optional)<input id="notes" placeholder="Updated page title"></label>
-      <button type="submit" id="submit">Analyze website</button>
-    </form>
-    <p id="message" role="status" aria-live="polite"></p>
-    <p class="hint">This browser-based version can analyze sites that allow cross-origin requests. Some websites cannot be read directly from a GitHub Pages site.</p>
-  </section>
-  <section>
-    <h2>Analyze website files</h2>
-    <p>With the website owner's permission, select HTML files or a folder containing an exported website. Files are analyzed on this device.</p>
-    <form id="file-form">
-      <label>Website URL for this export<input id="file-url" type="url" placeholder="https://example.com/" required></label>
-      <label>Choose HTML files<input id="html-files" type="file" accept=".html,.htm,text/html" multiple></label>
-      <label>Or choose a website folder<input id="html-folder" type="file" webkitdirectory multiple></label>
-      <button type="submit">Analyze selected files</button>
-    </form>
-    <p id="file-message" role="status" aria-live="polite"></p>
-    <p class="hint">File reports cannot measure live HTTP status or response time. The URL labels the export and does not verify the live site.</p>
-  </section>
-  <section>
-    <h2>Gemini connection</h2>
-    <p id="gemini-status" role="status">Checking connection…</p>
-    <p class="hint">Gemini requires a configured Python backend. API keys belong on that server. Website owners can share an authorized export for file analysis.</p>
+  <div class="page-intro">
+    <p class="eyebrow">WORKSPACE / SEO ANALYSIS</p>
+    <h1>Website SEO analysis</h1>
+    <p>Review page performance, identify improvements and track your progress over time.</p>
+  </div>
+  <section class="analysis-workspace" aria-labelledby="analysis-heading">
+    <div class="section-heading">
+      <div><p class="eyebrow">NEW ANALYSIS</p><h2 id="analysis-heading">Choose an analysis source</h2></div>
+    </div>
+    <div class="source-tabs" role="tablist" aria-label="Analysis source">
+      <button type="button" id="url-tab" role="tab" aria-selected="true" aria-controls="url-panel" tabindex="0">
+        <span class="tab-icon" aria-hidden="true">↗</span><span><strong>Website URL</strong><small>Analyze a live page</small></span>
+      </button>
+      <button type="button" id="file-tab" role="tab" aria-selected="false" aria-controls="file-panel" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">▤</span><span><strong>HTML export</strong><small>Analyze local files</small></span>
+      </button>
+    </div>
+    <div id="url-panel" role="tabpanel" aria-labelledby="url-tab">
+      <p class="source-description">Enter the full address of a page you want to analyze.</p>
+      <form id="scan-form">
+        <label>Website URL<input id="url" type="url" placeholder="https://example.com" required></label>
+        <label>Change note <span class="optional">Optional</span><input id="notes" placeholder="e.g. Updated page title"></label>
+        <button type="submit" id="submit" class="primary">Analyze website <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="message" class="status-message" role="status" aria-live="polite"></p>
+      <p class="hint">Some websites restrict browser access. If a page cannot be read, use an HTML export you have permission to analyze.</p>
+    </div>
+    <div id="file-panel" role="tabpanel" aria-labelledby="file-tab" hidden>
+      <p class="source-description">Select an authorized HTML export. Files are analyzed on this device.</p>
+      <form id="file-form">
+        <label>Website URL for this export<input id="file-url" type="url" placeholder="https://example.com/" required></label>
+        <div class="file-options">
+          <label>HTML files<input id="html-files" type="file" accept=".html,.htm,text/html" multiple></label>
+          <label>Or website folder<input id="html-folder" type="file" webkitdirectory multiple></label>
+        </div>
+        <button type="submit" class="primary">Analyze selected files <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="file-message" class="status-message" role="status" aria-live="polite"></p>
+      <p class="hint">Export reports cannot measure live response status or timing. The URL labels the export.</p>
+    </div>
   </section>
   <div id="results"></div>
-  <section>
-    <h2>Track record</h2>
-    <label>Filter by website<select id="filter"><option value="">All websites</option></select></label>
+  <section class="history-section" aria-labelledby="history-heading">
+    <div class="section-heading"><div><p class="eyebrow">HISTORY</p><h2 id="history-heading">Track record</h2></div></div>
+    <label class="filter-label">Filter by website<select id="filter"><option value="">All websites</option></select></label>
     <div id="history"></div>
   </section>
 </main>
