@@ -123,6 +123,18 @@ function downloadReport(scan, comparison) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// The browser print dialog can save this report as a PDF.
+function printReport(scan, comparison) {
+  let page = document.getElementById("print-report");
+  if (!page) {
+    page = document.createElement("article");
+    page.id = "print-report";
+    document.body.append(page);
+  }
+  page.replaceChildren(element("h1", "LiveSEO AI report"), element("pre", reportText(scan, comparison)));
+  window.print();
+}
+
 function showResult(scan, previous) {
   const root = byId("results");
   root.replaceChildren();
@@ -140,6 +152,9 @@ function showResult(scan, previous) {
   const download = element("button", "Download report");
   download.onclick = () => downloadReport(scan, comparison);
   summary.append(download);
+  const pdf = element("button", "Save as PDF");
+  pdf.onclick = () => printReport(scan, comparison);
+  summary.append(pdf);
   const progress = element("section");
   progress.append(element("h2", "Progress comparison"));
   if (comparison) {
