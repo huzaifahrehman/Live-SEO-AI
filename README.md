@@ -27,3 +27,7 @@ Create a Python virtual environment, install requirements, then run `python -m u
 - main.py, ai_analyzer.py, seo_checker.py and db.py provide the optional Python service.
 
 Do not upload .env, venv, __pycache__ or database files.
+
+## Website exports
+
+Use Analyze website files to select HTML files or a folder. Files are analyzed locally. The website URL labels the export. Live response checks are unavailable for exports. The public Pages site has no Gemini backend configured.

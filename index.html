@@ -11,7 +11,7 @@
   <script src="./static/live.js" defer></script>
 </head>
 <body>
-<header><img src="./static/icon.svg" width="38" alt=""><strong>LiveSEO AI</strong><span id="badge">Web analyzer</span></header>
+<header><img src="./static/icon.svg" width="38" alt=""><strong>LiveSEO AI</strong><span id="badge">Checking Gemini</span></header>
 <main>
   <section>
     <p class="eyebrow">SEO WORKSPACE</p>
@@ -24,6 +24,23 @@
     </form>
     <p id="message" role="status" aria-live="polite"></p>
     <p class="hint">This browser-based version can analyze sites that allow cross-origin requests. Some websites cannot be read directly from a GitHub Pages site.</p>
+  </section>
+  <section>
+    <h2>Analyze website files</h2>
+    <p>With the website owner's permission, select HTML files or a folder containing an exported website. Files are analyzed on this device.</p>
+    <form id="file-form">
+      <label>Website URL for this export<input id="file-url" type="url" placeholder="https://example.com/" required></label>
+      <label>Choose HTML files<input id="html-files" type="file" accept=".html,.htm,text/html" multiple></label>
+      <label>Or choose a website folder<input id="html-folder" type="file" webkitdirectory multiple></label>
+      <button type="submit">Analyze selected files</button>
+    </form>
+    <p id="file-message" role="status" aria-live="polite"></p>
+    <p class="hint">File reports cannot measure live HTTP status or response time. The URL labels the export and does not verify the live site.</p>
+  </section>
+  <section>
+    <h2>Gemini connection</h2>
+    <p id="gemini-status" role="status">Checking connection…</p>
+    <p class="hint">Gemini requires a configured Python backend. API keys belong on that server. Website owners can share an authorized export for file analysis.</p>
   </section>
   <div id="results"></div>
   <section>
