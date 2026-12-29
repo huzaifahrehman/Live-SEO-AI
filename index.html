@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101524">
+  <title>LiveSEO AI</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./static/style.css">
+  <script src="./static/live.js" defer></script>
+</head>
+<body>
+<header><img src="./static/icon.svg" width="38" alt=""><strong>LiveSEO AI</strong><span id="badge">Web analyzer</span></header>
+<main>
+  <section>
+    <p class="eyebrow">SEO WORKSPACE</p>
+    <h1>Live website SEO analysis</h1>
+    <p>Enter a website address to analyze its current page.</p>
+    <form id="scan-form">
+      <label>Website URL<input id="url" type="url" placeholder="https://example.com" required></label>
+      <label>Change note (optional)<input id="notes" placeholder="Updated page title"></label>
+      <button type="submit" id="submit">Analyze website</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+    <p class="hint">This browser-based version can analyze sites that allow cross-origin requests. Some websites cannot be read directly from a GitHub Pages site.</p>
+  </section>
+  <div id="results"></div>
+  <section>
+    <h2>Track record</h2>
+    <label>Filter by website<select id="filter"><option value="">All websites</option></select></label>
+    <div id="history"></div>
+  </section>
+</main>
+</body>
+</html>
