@@ -129,3 +129,19 @@ svg { max-width: 100%; }
     overflow-wrap: anywhere;
   }
 }
+
+.report-chat { overflow-wrap: anywhere; }
+.chat-chart { display: grid; gap: 8px; padding: 12px 0; }
+.chat-chart-row { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(50px, 2fr) 40px; gap: 8px; align-items: center; }
+.chat-chart-row progress { width: 100%; accent-color: #67d5bc; }
+.chat-log { max-height: 420px; overflow-y: auto; }
+.chat-bubble { margin: 10px 0; padding: 12px; border-radius: 12px; background: #202c43; }
+.chat-bubble.user { background: #243a51; }
+.chat-bubble p { white-space: pre-wrap; margin: 4px 0 0; }
+.chat-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.chat-suggestions button { font-size: .85rem; }
+.report-chat textarea { width: 100%; resize: vertical; }
+@media (max-width: 480px) {
+  .chat-chart-row { grid-template-columns: 1fr 1fr 35px; font-size: .8rem; }
+  .report-chat form button { width: 100%; }
+}

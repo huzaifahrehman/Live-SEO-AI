@@ -208,6 +208,7 @@ function showResult(scan, previous) {
     root.append(panel);
   }
   if (scan.aiMessage) root.append(element("p", scan.aiMessage));
+  root.append(createReportChat(scan));
 }
 
 let backendReady = false;
@@ -339,3 +340,89 @@ byId("file-form").onsubmit = async event => {
 };
 renderHistory();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+// Each report has its own conversation for the current page session.
+const reportChats = new Map();
+function createReportChat(scan) {
+  const key = scan.url + "|" + scan.time;
+  if (!reportChats.has(key)) reportChats.set(key, []);
+  const messages = reportChats.get(key);
+  const panel = element("section", undefined, "report-chat");
+  panel.append(element("h2", "Ask Gemini about this report"),
+    element("p", "Ask how to improve a check or understand your score. Your report details and chat are sent to Gemini when you send a message.", "hint"));
+  const chart = element("div", undefined, "chat-chart");
+  chart.setAttribute("aria-label", "Report checks");
+  for (const check of scan.checks.filter(c => c.maximum > 0)) {
+    const row = element("div", undefined, "chat-chart-row");
+    row.append(element("span", check.name));
+    const bar = element("progress");
+    bar.max = check.maximum;
+    bar.value = check.points;
+    bar.setAttribute("aria-label", check.name);
+    row.append(bar, element("span", check.points + "/" + check.maximum));
+    chart.append(row);
+  }
+  const detail = element("details");
+  detail.append(element("summary", "Visualize report checks"), chart);
+  panel.append(detail);
+  const log = element("div", undefined, "chat-log");
+  log.setAttribute("role", "log");
+  log.setAttribute("aria-live", "polite");
+  const render = () => {
+    log.replaceChildren();
+    for (const message of messages) {
+      const bubble = element("div", undefined, "chat-bubble " + message.role);
+      bubble.append(element("strong", message.role === "user" ? "You" : "Gemini"),
+        element("p", message.text));
+      log.append(bubble);
+    }
+    log.scrollTop = log.scrollHeight;
+  };
+  render();
+  panel.append(log);
+  const suggestions = element("div", undefined, "chat-suggestions");
+  const form = element("form");
+  const label = element("label", "Your question");
+  const input = element("textarea");
+  input.rows = 3;
+  input.maxLength = 1500;
+  input.required = true;
+  input.placeholder = "How can I improve my lowest scoring checks?";
+  label.append(input);
+  const send = element("button", "Send question");
+  send.type = "submit";
+  const status = element("p", "", "hint");
+  status.setAttribute("role", "status");
+  for (const question of ["What should I fix first?", "Explain my score", "Give me a step-by-step plan"]) {
+    const button = element("button", question);
+    button.type = "button";
+    button.onclick = () => { input.value = question; input.focus(); };
+    suggestions.append(button);
+  }
+  form.append(label, send, status);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question || send.disabled) return;
+    if (!backendReady) { status.textContent = "Gemini is offline. Please try again when it is connected."; return; }
+    const previous = messages.slice(-8);
+    messages.push({role:"user", text:question});
+    input.value = "";
+    send.disabled = true;
+    status.textContent = "Gemini is preparing an answer…";
+    render();
+    try {
+      const response = await fetch("./api/chat", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({question, messages:previous, report:{url:scan.url, title:scan.title,
+          score:scan.score, maxScore:maximumScore(scan), source:scan.source, checks:scan.checks}})});
+      const data = await response.json().catch(() => ({error:"Chat backend is unavailable. Please try again later."}));
+      if (!response.ok || !data.answer) throw new Error(data.error || "Could not get an answer.");
+      messages.push({role:"assistant", text:data.answer});
+      status.textContent = "";
+    } catch (error) {
+      status.textContent = error.message || "Could not get an answer. Please try again.";
+    } finally { send.disabled = false; render(); }
+  };
+  panel.append(suggestions, form);
+  return panel;
+}
