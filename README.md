@@ -31,3 +31,24 @@ Do not upload .env, venv, __pycache__ or database files.
 ## Website exports
 
 Use Analyze website files to select HTML files or a folder. Files are analyzed locally. The website URL labels the export. Live response checks are unavailable for exports. The public Pages site has no Gemini backend configured.
+
+## Report chatbot
+
+After analyzing a page or opening a saved report, use **Ask Gemini about this report**.
+Expand **Visualize report checks** for a chart of points per check. Suggested
+questions can be edited before sending. Each open report has its own chat
+during the current page session. Sending a question shares the report URL,
+title, scores, check tips and recent conversation with Gemini.
+
+The chatbot needs the Cloudflare Worker in `worker/` deployed alongside the
+updated GitHub Pages files. GitHub Pages alone cannot answer chat requests.
+The Worker uses the same GEMINI_API_KEY and optional GEMINI_MODEL environment
+variables as the existing Gemini integration. The frontend displays an
+offline message if the backend is unavailable.
+
+The Worker source in `worker/index.js` serves the frontend from
+`https://huzaifahrehman.github.io/Live-SEO-AI/`. If your Pages address differs,
+update SITE before deploying. Use the Cloudflare dashboard or Wrangler to
+deploy the Worker with `worker/index.js` as its entry point. The dashboard
+editor may require bundling the imported `worker/chat.js` into the entry
+point first. Deploy the frontend files to Pages and then deploy the Worker.
