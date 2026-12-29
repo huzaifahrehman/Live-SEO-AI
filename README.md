@@ -1,6 +1,6 @@
 # LiveSEO AI
 
-Enter a website address to analyze its current HTML. The responsive PWA saves scan history in the current browser. No HTML pasting is required. Each scan creates a report with improvement suggestions. Repeat the same URL to compare scores and changed checks. Reports can be downloaded as text.
+Enter a website address to analyze its current HTML. The responsive PWA saves scan history in the current browser. No HTML pasting is required. Each scan creates a report with improvement suggestions. Repeat the same URL to compare scores and changed checks. Reports can be downloaded as text or saved as PDF using the browser print dialog.
 
 ## GitHub Pages
 
