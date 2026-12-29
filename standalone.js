@@ -74,7 +74,7 @@ export default {
       }
     }
     const asset = path || "index.html";
-    if (request.method === "GET" && ASSETS.has(asset)) return fetch(SITE + asset);
+    if (request.method === "GET" && ASSETS.has(asset)) return fetch(SITE + asset + new URL(request.url).search);
     return new Response("Not found", {status:404});
   }
 };

@@ -1,5 +1,5 @@
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./static/icon.svg", "./static/style.css", "./static/live.js"];
-const CACHE = "liveseo-web-shell-v6";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./static/icon.svg", "./static/style.css?v=6", "./static/live.js?v=6"];
+const CACHE = "liveseo-web-shell-v7";
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
 });
