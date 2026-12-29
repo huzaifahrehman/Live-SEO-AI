@@ -215,10 +215,10 @@ let backendReady = false;
 fetch("./api/health").then(response => response.ok ? response.json() : null).then(health => {
   backendReady = Boolean(health && health.ai_configured);
   byId("badge").textContent = backendReady ? "Gemini configured" : "Gemini offline";
-  byId("gemini-status").textContent = backendReady ? "Gemini is configured on the backend." : "Gemini is not connected on this site.";
+
 }).catch(() => {
   byId("badge").textContent = "Gemini offline";
-  byId("gemini-status").textContent = "Gemini is not connected on this site.";
+
 });
 
 let history = [];
@@ -426,3 +426,25 @@ function createReportChat(scan) {
   panel.append(suggestions, form);
   return panel;
 }
+
+// Source tabs keep the two forms independent and support keyboard navigation.
+const sourceTabs = [byId("url-tab"), byId("file-tab")];
+function selectSource(index, focus = false) {
+  sourceTabs.forEach((tab, i) => {
+    const selected = i === index;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    byId(i === 0 ? "url-panel" : "file-panel").hidden = !selected;
+  });
+  if (focus) sourceTabs[index].focus();
+}
+sourceTabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectSource(index));
+  tab.addEventListener("keydown", event => {
+    let next;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") next = 1 - index;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = 1;
+    if (next !== undefined) { event.preventDefault(); selectSource(next, true); }
+  });
+});
